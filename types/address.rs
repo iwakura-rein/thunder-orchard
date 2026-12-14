@@ -128,7 +128,10 @@ pub enum Bech32mDecodeError {
 pub struct ShieldedAddress(pub orchard::Address);
 
 impl ShieldedAddress {
-    const BECH32M_HRP: bech32::Hrp = bech32::Hrp::parse_unchecked("t-shld");
+    const BECH32M_HRP: bech32::Hrp = bech32::Hrp::parse_unchecked("shld");
+    /// Former HRP, still accepted when decoding.
+    const LEGACY_BECH32M_HRP: bech32::Hrp =
+        bech32::Hrp::parse_unchecked("t-shld");
 
     /// Encode to Bech32m format
     pub fn bech32m_encode(&self) -> String {
@@ -142,7 +145,7 @@ impl ShieldedAddress {
     /// Decode from Bech32m format
     pub fn bech32m_decode(s: &str) -> Result<Self, Bech32mDecodeError> {
         let (hrp, data) = bech32::decode(s)?;
-        if hrp != Self::BECH32M_HRP {
+        if hrp != Self::BECH32M_HRP && hrp != Self::LEGACY_BECH32M_HRP {
             let err = WrongHrpError {
                 expected: Self::BECH32M_HRP,
                 decoded: hrp,
@@ -158,7 +161,11 @@ impl ShieldedAddress {
             Some(addr) => Self(addr),
             None => return Err(Bech32mDecodeError::InvalidBytes { bytes }),
         };
-        if s != res.bech32m_encode() {
+        if bech32::encode::<bech32::Bech32m>(hrp, &bytes)
+            .ok()
+            .as_deref()
+            != Some(s)
+        {
             return Err(Bech32mDecodeError::WrongVariant);
         }
         Ok(res)
@@ -274,5 +281,46 @@ impl FromStr for Address {
                 }),
             },
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{ShieldedAddress, bech32};
+
+    fn address() -> ShieldedAddress {
+        let sk = orchard::keys::SpendingKey::from_bytes([7; 32]).unwrap();
+        let fvk = orchard::keys::FullViewingKey::from(&sk);
+        ShieldedAddress(fvk.address_at(0u32, orchard::keys::Scope::External))
+    }
+
+    #[test]
+    fn shielded_address_uses_shld_hrp() {
+        let addr = address();
+        let encoded = addr.bech32m_encode();
+        assert!(encoded.starts_with("shld1"));
+        assert_eq!(encoded.parse::<ShieldedAddress>().unwrap(), addr);
+    }
+
+    #[test]
+    fn shielded_address_decodes_legacy_hrp() {
+        let addr = address();
+        let legacy = bech32::encode::<bech32::Bech32m>(
+            ShieldedAddress::LEGACY_BECH32M_HRP,
+            &addr.0.to_raw_address_bytes(),
+        )
+        .unwrap();
+        assert!(legacy.starts_with("t-shld1"));
+        assert_eq!(legacy.parse::<ShieldedAddress>().unwrap(), addr);
+    }
+
+    #[test]
+    fn shielded_address_rejects_other_hrp() {
+        let other = bech32::encode::<bech32::Bech32m>(
+            bech32::Hrp::parse_unchecked("zs"),
+            &address().0.to_raw_address_bytes(),
+        )
+        .unwrap();
+        assert!(other.parse::<ShieldedAddress>().is_err());
     }
 }
