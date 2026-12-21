@@ -260,11 +260,11 @@ jobs:
             binary-suffix: ""
             rustflags: ""
             timeout-minutes: 20
-          #- os: ubuntu-latest
-          #  name: x86_64-pc-windows-gnu
-          #  binary-suffix: .exe
-          #  rustflags: "-C linker=/usr/bin/x86_64-w64-mingw32-gcc"
-          #  timeout-minutes: 20
+          - os: ubuntu-latest
+            name: x86_64-pc-windows-gnu
+            binary-suffix: .exe
+            rustflags: "-C linker=/usr/bin/x86_64-w64-mingw32-gcc"
+            timeout-minutes: 40
     name: Test, Build, Release ((${{ matrix.name }}))
     runs-on: ${{ matrix.os }}
     permissions:
@@ -401,6 +401,7 @@ jobs:
         x86_64-unknown-linux-gnu
         x86_64-apple-darwin
         aarch64-apple-darwin
+        x86_64-pc-windows-gnu
     # By name, not `inherit`: the values live in the `releases` environment,
     # which the publisher attaches to its own job, and it only resolves
     # secrets the caller passes.
@@ -457,6 +458,7 @@ jobs:
         x86_64-unknown-linux-gnu
         x86_64-apple-darwin
         aarch64-apple-darwin
+        x86_64-pc-windows-gnu
     secrets:
       R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
       R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
@@ -506,11 +508,11 @@ jobs:
           zip L2-S98-Thunder-Orchard-latest-aarch64-apple-darwin.zip \
             thunder-orchard-latest-aarch64-apple-darwin \
             thunder-orchard-cli-latest-aarch64-apple-darwin
-          #mv thunder-orchard-+([0-9]).+([0-9]).+([0-9])-x86_64-pc-windows-gnu.exe thunder-orchard-latest-x86_64-pc-windows-gnu.exe
-          #mv thunder-orchard-cli-+([0-9]).+([0-9]).+([0-9])-x86_64-pc-windows-gnu.exe thunder-orchard-cli-latest-x86_64-pc-windows-gnu.exe
-          #zip L2-S98-Thunder-Orchard-latest-x86_64-pc-windows-gnu.zip \
-          #  thunder-orchard-latest-x86_64-pc-windows-gnu.exe \
-          #  thunder-orchard-cli-latest-x86_64-pc-windows-gnu.exe
+          mv thunder-orchard-+([0-9]).+([0-9]).+([0-9])-x86_64-pc-windows-gnu.exe thunder-orchard-latest-x86_64-pc-windows-gnu.exe
+          mv thunder-orchard-cli-+([0-9]).+([0-9]).+([0-9])-x86_64-pc-windows-gnu.exe thunder-orchard-cli-latest-x86_64-pc-windows-gnu.exe
+          zip L2-S98-Thunder-Orchard-latest-x86_64-pc-windows-gnu.zip \
+            thunder-orchard-latest-x86_64-pc-windows-gnu.exe \
+            thunder-orchard-cli-latest-x86_64-pc-windows-gnu.exe
           mv thunder-orchard-+([0-9]).+([0-9]).+([0-9])-x86_64-unknown-linux-gnu thunder-orchard-latest-x86_64-unknown-linux-gnu
           mv thunder-orchard-cli-+([0-9]).+([0-9]).+([0-9])-x86_64-unknown-linux-gnu thunder-orchard-cli-latest-x86_64-unknown-linux-gnu
           zip L2-S98-Thunder-Orchard-latest-x86_64-unknown-linux-gnu.zip \
