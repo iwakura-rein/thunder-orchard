@@ -180,10 +180,16 @@ mod mainnet_seed_peer_addr {
         host: url::Host::Domain("seed.ecash.ninja"),
         port: DEFAULT_PORT,
     };
+    pub const ZSIDE_ECASHMETER_COM: PeerAddress<&'static str> = PeerAddress {
+        host: url::Host::Domain("zside.ecashmeter.com"),
+        port: DEFAULT_PORT,
+    };
 }
 const MAINNET_SEED_PEER_ADDRS: &[PeerAddress<&'static str>] = {
-    use mainnet_seed_peer_addr::{DRIVECHA_IN, ECASH_EU_COM, ECASH_NINJA};
-    &[DRIVECHA_IN, ECASH_EU_COM, ECASH_NINJA]
+    use mainnet_seed_peer_addr::{
+        DRIVECHA_IN, ECASH_EU_COM, ECASH_NINJA, ZSIDE_ECASHMETER_COM,
+    };
+    &[DRIVECHA_IN, ECASH_EU_COM, ECASH_NINJA, ZSIDE_ECASHMETER_COM]
 };
 
 const SIGNET_SEED_PEER_ADDRS: &[PeerAddress<&'static str>] = {
